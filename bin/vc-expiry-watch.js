@@ -1,4 +1,4 @@
 #!/usr/bin/env node
 'use strict';
 
-console.log('vc-expiry-watch: not implemented yet');
+require('../src/cli').run(process.argv.slice(2));
