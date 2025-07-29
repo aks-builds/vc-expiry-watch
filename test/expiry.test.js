@@ -1,0 +1,23 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('path');
+const { loadCredential } = require('../src/lib/parse');
+const { checkExpiry } = require('../src/lib/expiry');
+
+const NOW = new Date('2025-09-01T00:00:00Z');
+
+test('checkExpiry flags an expired credential', () => {
+  const file = path.join(__dirname, 'fixtures', 'expired', 'expired-credential.json');
+  const { document } = loadCredential(file);
+  const result = checkExpiry(document, { now: NOW });
+  assert.equal(result.status, 'expired');
+});
+
+test('checkExpiry flags a valid credential', () => {
+  const file = path.join(__dirname, 'fixtures', 'valid', 'valid-credential.json');
+  const { document } = loadCredential(file);
+  const result = checkExpiry(document, { now: NOW });
+  assert.equal(result.status, 'valid');
+});
