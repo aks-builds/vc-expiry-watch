@@ -1,7 +1,25 @@
 # vc-expiry-watch
 
-A small CLI and library for monitoring the health of W3C Verifiable
-Credentials: expiry status, structural validity, and revocation checks
-against a local fixture list.
+Verifiable Credentials rarely carry a live pipeline that watches them
+after issuance. Wallets, verifiers, and back-office systems accumulate
+JSON-LD and JWT-VC credentials whose `expirationDate` quietly slips into
+the past, or whose issuer revokes them via a status list nobody is
+polling. **vc-expiry-watch** is a small, offline-first CLI and library
+that ingests local Verifiable Credential files and reports:
 
-Work in progress.
+- **Expiry status** — expired, expiring soon (configurable window), or valid
+- **Structural validity** — required VC fields present and well-formed
+- **Revocation status** — checked against a locally-provided revocation
+  or status-list fixture (no live network calls required)
+
+## Usage
+
+```
+vc-expiry-watch <path> [options]
+```
+
+More options and a full report format are coming as the tool grows.
+
+## Status
+
+Early development. Not yet published to npm.
