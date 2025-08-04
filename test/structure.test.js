@@ -1,0 +1,22 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('path');
+const { loadCredential } = require('../src/lib/parse');
+const { validateStructure } = require('../src/lib/structure');
+
+test('validateStructure passes a well-formed credential', () => {
+  const file = path.join(__dirname, 'fixtures', 'valid', 'valid-credential.json');
+  const { document } = loadCredential(file);
+  const result = validateStructure(document);
+  assert.equal(result.valid, true);
+});
+
+test('validateStructure reports missing required fields', () => {
+  const file = path.join(__dirname, 'fixtures', 'invalid', 'missing-fields-credential.json');
+  const { document } = loadCredential(file);
+  const result = validateStructure(document);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some((e) => e.includes('issuer')));
+});
