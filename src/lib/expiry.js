@@ -1,20 +1,25 @@
 'use strict';
 
 const { parseDate, daysBetween } = require('./dateUtils');
+const { STATUS, DEFAULT_DAYS_THRESHOLD } = require('./constants');
 
 function checkExpiry(document, options = {}) {
+  const days = options.days ?? DEFAULT_DAYS_THRESHOLD;
   const now = options.now ?? new Date();
   const expirationDate = parseDate(document.expirationDate);
 
   if (!expirationDate) {
-    return { status: 'no-expiry', expirationDate: null, daysRemaining: null };
+    return { status: STATUS.NO_EXPIRY, expirationDate: null, daysRemaining: null };
   }
 
   const remaining = daysBetween(now, expirationDate);
   if (remaining < 0) {
-    return { status: 'expired', expirationDate, daysRemaining: Math.floor(remaining) };
+    return { status: STATUS.EXPIRED, expirationDate, daysRemaining: Math.floor(remaining) };
   }
-  return { status: 'valid', expirationDate, daysRemaining: Math.floor(remaining) };
+  if (remaining <= days) {
+    return { status: STATUS.UPCOMING, expirationDate, daysRemaining: Math.floor(remaining) };
+  }
+  return { status: STATUS.VALID, expirationDate, daysRemaining: Math.floor(remaining) };
 }
 
 module.exports = { checkExpiry };
