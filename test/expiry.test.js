@@ -21,3 +21,10 @@ test('checkExpiry flags a valid credential', () => {
   const result = checkExpiry(document, { now: NOW });
   assert.equal(result.status, 'valid');
 });
+
+test('checkExpiry flags an upcoming expiry within the default 30-day window', () => {
+  const file = path.join(__dirname, 'fixtures', 'upcoming', 'upcoming-credential.json');
+  const { document } = loadCredential(file);
+  const result = checkExpiry(document, { now: NOW });
+  assert.equal(result.status, 'upcoming');
+});
