@@ -1,5 +1,7 @@
 'use strict';
 
+// All comparisons are done using getTime() (UTC epoch millis) so that the
+// local timezone of the machine running the CLI never affects the result.
 function parseDate(value) {
   if (value === undefined || value === null) return null;
   if (typeof value === 'number') {
