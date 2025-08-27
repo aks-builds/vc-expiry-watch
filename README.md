@@ -23,3 +23,10 @@ More options and a full report format are coming as the tool grows.
 ## Status
 
 Early development. Not yet published to npm.
+
+## Structural validation
+
+Every credential is checked for the required Verifiable Credential
+fields: `@context`, `type`, `issuer`, `credentialSubject`, and
+`issuanceDate`. Missing fields are reported as structural errors,
+independent of expiry status.
