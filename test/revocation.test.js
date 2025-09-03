@@ -1,0 +1,22 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('path');
+const { loadCredential } = require('../src/lib/parse');
+const { loadRevocationList, checkRevocation } = require('../src/lib/revocation');
+
+test('checkRevocation flags a credential present in the simple revoked list', () => {
+  const list = loadRevocationList(path.join(__dirname, 'fixtures', 'revocation', 'revocation-list.json'));
+  const { document } = loadCredential(path.join(__dirname, 'fixtures', 'revoked', 'revoked-credential.json'));
+  const result = checkRevocation(document, list);
+  assert.equal(result.checked, true);
+  assert.equal(result.revoked, true);
+});
+
+test('checkRevocation passes a credential not in the list', () => {
+  const list = loadRevocationList(path.join(__dirname, 'fixtures', 'revocation', 'revocation-list.json'));
+  const { document } = loadCredential(path.join(__dirname, 'fixtures', 'valid', 'valid-credential.json'));
+  const result = checkRevocation(document, list);
+  assert.equal(result.revoked, false);
+});
