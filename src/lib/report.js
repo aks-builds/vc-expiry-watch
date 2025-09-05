@@ -3,13 +3,19 @@
 const { loadCredential } = require('./parse');
 const { validateStructure } = require('./structure');
 const { checkExpiry } = require('./expiry');
+const { checkRevocation } = require('./revocation');
 
 function evaluateFile(filePath, options = {}) {
   const { document, format } = loadCredential(filePath);
   const structure = validateStructure(document);
   const expiry = checkExpiry(document, options);
-  const status = !structure.valid ? 'invalid' : expiry.status;
-  return { file: filePath, format, status, expirationDate: expiry.expirationDate, structure };
+  const revocation = checkRevocation(document, options.revocationList);
+
+  let status = expiry.status;
+  if (revocation.checked && revocation.revoked) status = 'revoked';
+  else if (!structure.valid) status = 'invalid';
+
+  return { file: filePath, format, status, expirationDate: expiry.expirationDate, structure, revocation };
 }
 
 function buildReport(files, options = {}) {
