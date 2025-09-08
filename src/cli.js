@@ -1,9 +1,10 @@
 'use strict';
 
 const { parseArgs } = require('util');
-const { loadCredential } = require('./lib/parse');
-const { validateStructure } = require('./lib/structure');
-const { checkExpiry } = require('./lib/expiry');
+const { findFilesFallback } = require('./lib/fallbackScan');
+const { loadRevocationList } = require('./lib/revocation');
+const { buildReport } = require('./lib/report');
+const { formatTable } = require('./lib/formatters/table');
 
 function run(argv) {
   const { values, positionals } = parseArgs({
@@ -11,21 +12,22 @@ function run(argv) {
     allowPositionals: true,
     options: {
       days: { type: 'string' },
+      'revocation-list': { type: 'string' },
       help: { type: 'boolean' },
     },
   });
 
   if (values.help || positionals.length === 0) {
-    process.stdout.write('vc-expiry-watch <path> [--days <n>]\n');
+    process.stdout.write('vc-expiry-watch <path> [--days <n>] [--revocation-list <file>]\n');
     return;
   }
 
   const days = values.days ? Number(values.days) : undefined;
-  const { document } = loadCredential(positionals[0]);
-  const structure = validateStructure(document);
-  const expiry = checkExpiry(document, { days });
+  const revocationList = values['revocation-list'] ? loadRevocationList(values['revocation-list']) : undefined;
+  const files = findFilesFallback(positionals[0]);
+  const report = buildReport(files, { days, revocationList });
 
-  process.stdout.write(`status=${expiry.status} structurallyValid=${structure.valid}\n`);
+  process.stdout.write(formatTable(report.results) + '\n');
 }
 
 module.exports = { run };
