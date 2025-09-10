@@ -26,7 +26,8 @@ function checkRevocation(document, list) {
   if (!list) return { checked: false, revoked: false };
   if (list.format === 'simple') {
     const id = document.id;
-    return { checked: true, revoked: Boolean(id) && list.revokedIds.has(id) };
+    if (!id) return { checked: false, revoked: false };
+    return { checked: true, revoked: list.revokedIds.has(id) };
   }
   return { checked: false, revoked: false };
 }
