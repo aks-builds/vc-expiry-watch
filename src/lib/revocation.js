@@ -16,20 +16,50 @@ function loadRevocationList(filePath) {
   } catch (err) {
     throw new VCError(`Malformed revocation list JSON: ${err.message}`, 'MALFORMED_JSON');
   }
+
   if (Array.isArray(data.revoked)) {
     return { format: 'simple', revokedIds: new Set(data.revoked) };
   }
+
+  if (data.credentialSubject && data.credentialSubject.encodedList) {
+    return { format: 'statuslist2021', encodedList: data.credentialSubject.encodedList };
+  }
+
   throw new VCError('Unrecognized revocation list format', 'UNKNOWN_REVOCATION_FORMAT');
+}
+
+function decodeBitstring(encodedList) {
+  return Buffer.from(encodedList, 'base64');
+}
+
+function isRevokedByIndex(list, index) {
+  const buf = decodeBitstring(list.encodedList);
+  const byteIndex = Math.floor(index / 8);
+  if (byteIndex >= buf.length) {
+    throw new VCError(`Status list index ${index} out of range`, 'INDEX_OUT_OF_RANGE');
+  }
+  const bitIndex = index % 8;
+  return (buf[byteIndex] & (0x80 >> bitIndex)) !== 0;
 }
 
 function checkRevocation(document, list) {
   if (!list) return { checked: false, revoked: false };
+
   if (list.format === 'simple') {
     const id = document.id;
     if (!id) return { checked: false, revoked: false };
     return { checked: true, revoked: list.revokedIds.has(id) };
   }
+
+  if (list.format === 'statuslist2021') {
+    const status = document.credentialStatus;
+    if (!status || status.statusListIndex === undefined) {
+      return { checked: false, revoked: false };
+    }
+    return { checked: true, revoked: isRevokedByIndex(list, Number(status.statusListIndex)) };
+  }
+
   return { checked: false, revoked: false };
 }
 
-module.exports = { loadRevocationList, checkRevocation };
+module.exports = { loadRevocationList, checkRevocation, isRevokedByIndex };
