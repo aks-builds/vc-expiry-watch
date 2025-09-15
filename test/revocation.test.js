@@ -20,3 +20,11 @@ test('checkRevocation passes a credential not in the list', () => {
   const result = checkRevocation(document, list);
   assert.equal(result.revoked, false);
 });
+
+test('checkRevocation decodes a StatusList2021 bitstring and flags a set bit', () => {
+  const list = loadRevocationList(path.join(__dirname, 'fixtures', 'revocation', 'statuslist2021.json'));
+  const { document } = loadCredential(path.join(__dirname, 'fixtures', 'revoked', 'revoked-by-index-credential.json'));
+  const result = checkRevocation(document, list);
+  assert.equal(result.checked, true);
+  assert.equal(result.revoked, true);
+});
