@@ -28,3 +28,9 @@ test('checkRevocation decodes a StatusList2021 bitstring and flags a set bit', (
   assert.equal(result.checked, true);
   assert.equal(result.revoked, true);
 });
+
+test('checkRevocation raises on out-of-range statusListIndex', () => {
+  const { isRevokedByIndex } = require('../src/lib/revocation');
+  const list = loadRevocationList(path.join(__dirname, 'fixtures', 'revocation', 'statuslist2021.json'));
+  assert.throws(() => isRevokedByIndex(list, 999), /out of range/);
+});
