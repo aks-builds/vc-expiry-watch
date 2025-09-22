@@ -30,3 +30,16 @@ Every credential is checked for the required Verifiable Credential
 fields: `@context`, `type`, `issuer`, `credentialSubject`, and
 `issuanceDate`. Missing fields are reported as structural errors,
 independent of expiry status.
+
+## Revocation checks
+
+Revocation is checked against a locally-provided fixture in one of two
+formats:
+
+- **Simple list** — `{ "revoked": ["<credential id>", ...] }`
+- **StatusList2021** — a `StatusList2021Credential` with a base64-encoded
+  `encodedList` bitstring, referenced by a credential's
+  `credentialStatus.statusListIndex`
+
+No live network calls are made when checking revocation; the list is
+always read from a local file via `--revocation-list <path>`.
