@@ -1,5 +1,6 @@
 'use strict';
 
+const { STATUS, STATUS_PRIORITY } = require('./statusPriority');
 const { loadCredential } = require('./parse');
 const { validateStructure } = require('./structure');
 const { checkExpiry } = require('./expiry');
@@ -12,14 +13,15 @@ function evaluateFile(filePath, options = {}) {
   const revocation = checkRevocation(document, options.revocationList);
 
   let status = expiry.status;
-  if (revocation.checked && revocation.revoked) status = 'revoked';
-  else if (!structure.valid) status = 'invalid';
+  if (!structure.valid) status = STATUS.INVALID;
+  if (revocation.checked && revocation.revoked) status = STATUS.REVOKED;
 
   return { file: filePath, format, status, expirationDate: expiry.expirationDate, structure, revocation };
 }
 
 function buildReport(files, options = {}) {
   const results = files.map((f) => evaluateFile(f, options));
+  results.sort((a, b) => STATUS_PRIORITY.indexOf(a.status) - STATUS_PRIORITY.indexOf(b.status));
   const summary = { total: results.length };
   for (const r of results) summary[r.status] = (summary[r.status] || 0) + 1;
   return { results, summary };
