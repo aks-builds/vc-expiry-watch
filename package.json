@@ -1,6 +1,6 @@
 {
   "name": "vc-expiry-watch",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "CLI/library for monitoring Verifiable Credential expiry, structural validity, and revocation status against local fixtures.",
   "main": "src/index.js",
   "type": "commonjs",
