@@ -19,4 +19,8 @@ function decodeJwt(token) {
   return { header, payload };
 }
 
-module.exports = { decodeJwt, base64UrlDecode };
+function looksLikeJwt(raw) {
+  return /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*$/.test(raw.trim());
+}
+
+module.exports = { decodeJwt, looksLikeJwt, base64UrlDecode };

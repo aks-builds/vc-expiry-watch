@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const { VCError } = require('./errors');
+const { decodeJwt, looksLikeJwt } = require('./jwt');
 
 function loadCredential(filePath) {
   let raw;
@@ -11,13 +12,21 @@ function loadCredential(filePath) {
     throw new VCError(`Cannot read file: ${filePath}`, 'FILE_READ_ERROR');
   }
 
+  const trimmed = raw.trim();
+
+  if (looksLikeJwt(trimmed)) {
+    const { payload } = decodeJwt(trimmed);
+    const document = payload.vc || payload;
+    return { format: 'jwt-vc', filePath, raw: trimmed, document, jwtPayload: payload };
+  }
+
   let document;
   try {
-    document = JSON.parse(raw.trim());
+    document = JSON.parse(trimmed);
   } catch (err) {
     throw new VCError(`Malformed JSON in ${filePath}: ${err.message}`, 'MALFORMED_JSON');
   }
-  return { format: 'jsonld-vc', filePath, raw, document };
+  return { format: 'jsonld-vc', filePath, raw: trimmed, document };
 }
 
 module.exports = { loadCredential };
