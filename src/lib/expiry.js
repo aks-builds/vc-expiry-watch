@@ -6,7 +6,9 @@ const { STATUS, DEFAULT_DAYS_THRESHOLD } = require('./constants');
 function checkExpiry(document, options = {}) {
   const days = options.days ?? DEFAULT_DAYS_THRESHOLD;
   const now = options.now ?? new Date();
-  const expirationDate = parseDate(document.expirationDate);
+
+  const rawExpiry = document.expirationDate ?? document.exp;
+  const expirationDate = parseDate(rawExpiry);
 
   if (!expirationDate) {
     return { status: STATUS.NO_EXPIRY, expirationDate: null, daysRemaining: null };
