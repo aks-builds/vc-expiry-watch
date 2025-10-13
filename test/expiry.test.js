@@ -35,3 +35,8 @@ test('checkExpiry reports no-expiry when expirationDate is absent', () => {
   const result = checkExpiry(document, { now: NOW });
   assert.equal(result.status, 'no-expiry');
 });
+
+test('checkExpiry supports a numeric JWT exp claim', () => {
+  const result = checkExpiry({ exp: Math.floor(NOW.getTime() / 1000) + 3600 }, { now: NOW });
+  assert.equal(result.status, 'upcoming');
+});
