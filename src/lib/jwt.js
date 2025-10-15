@@ -14,8 +14,14 @@ function decodeJwt(token) {
     throw new VCError('Malformed JWT: expected 3 dot-separated parts', 'MALFORMED_JWT');
   }
   const [headerPart, payloadPart] = parts;
-  const header = JSON.parse(base64UrlDecode(headerPart));
-  const payload = JSON.parse(base64UrlDecode(payloadPart));
+  let header;
+  let payload;
+  try {
+    header = JSON.parse(base64UrlDecode(headerPart));
+    payload = JSON.parse(base64UrlDecode(payloadPart));
+  } catch (err) {
+    throw new VCError(`Malformed JWT: ${err.message}`, 'MALFORMED_JWT');
+  }
   return { header, payload };
 }
 
