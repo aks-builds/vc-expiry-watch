@@ -20,3 +20,7 @@ test('base64UrlDecode round-trips base64url text', () => {
   const encoded = Buffer.from('hello world').toString('base64url');
   assert.equal(base64UrlDecode(encoded), 'hello world');
 });
+
+test('decodeJwt throws VCError on malformed JWT', () => {
+  assert.throws(() => decodeJwt('only.two.parts.oops'), /Malformed JWT/);
+});
