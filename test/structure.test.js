@@ -20,3 +20,10 @@ test('validateStructure reports missing required fields', () => {
   assert.equal(result.valid, false);
   assert.ok(result.errors.some((e) => e.includes('issuer')));
 });
+
+test('validateStructure accepts an array of credentialSubject objects', () => {
+  const file = path.join(__dirname, 'fixtures', 'valid', 'multi-subject-credential.json');
+  const { document } = loadCredential(file);
+  const result = validateStructure(document);
+  assert.equal(result.valid, true);
+});
