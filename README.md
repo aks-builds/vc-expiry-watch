@@ -43,3 +43,11 @@ formats:
 
 No live network calls are made when checking revocation; the list is
 always read from a local file via `--revocation-list <path>`.
+
+## JWT-VC support
+
+In addition to JSON-LD credentials, `.jwt` files containing a JWT-VC
+(a signed JWT whose payload has a `vc` claim, or an unwrapped VC-shaped
+payload) are auto-detected and decoded. No signature verification is
+performed — this tool only inspects structure, expiry (`expirationDate`
+or numeric `exp`), and revocation status, all against local data.
