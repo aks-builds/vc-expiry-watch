@@ -1,7 +1,7 @@
 'use strict';
 
 const { parseArgs } = require('util');
-const { findFilesFallback } = require('./lib/fallbackScan');
+const { findCredentialFiles } = require('./lib/scan');
 const { loadRevocationList } = require('./lib/revocation');
 const { buildReport } = require('./lib/report');
 const { formatTable } = require('./lib/formatters/table');
@@ -24,7 +24,7 @@ function run(argv) {
 
   const days = values.days ? Number(values.days) : undefined;
   const revocationList = values['revocation-list'] ? loadRevocationList(values['revocation-list']) : undefined;
-  const files = findFilesFallback(positionals[0]);
+  const files = findCredentialFiles(positionals[0]);
   const report = buildReport(files, { days, revocationList });
 
   process.stdout.write(formatTable(report.results) + '\n');
