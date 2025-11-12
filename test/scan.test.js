@@ -16,3 +16,15 @@ test('findCredentialFiles lists credential files in a directory (non-recursive)'
   assert.ok(files.length > 0);
   assert.ok(files.every((f) => f.endsWith('.json') || f.endsWith('.jwt')));
 });
+
+test('findCredentialFiles recurses into subdirectories when recursive:true', () => {
+  const dir = path.join(__dirname, 'fixtures', 'nested');
+  const files = findCredentialFiles(dir, { recursive: true });
+  assert.ok(files.some((f) => f.endsWith('nested-credential.json')));
+});
+
+test('findCredentialFiles does not recurse by default', () => {
+  const dir = path.join(__dirname, 'fixtures', 'nested');
+  const files = findCredentialFiles(dir);
+  assert.equal(files.length, 0);
+});
