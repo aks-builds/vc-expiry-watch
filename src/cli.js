@@ -5,6 +5,7 @@ const { findCredentialFiles } = require('./lib/scan');
 const { loadRevocationList } = require('./lib/revocation');
 const { buildReport } = require('./lib/report');
 const { formatTable } = require('./lib/formatters/table');
+const { formatJson } = require('./lib/formatters/json');
 
 function run(argv) {
   const { values, positionals } = parseArgs({
@@ -14,12 +15,13 @@ function run(argv) {
       days: { type: 'string' },
       'revocation-list': { type: 'string' },
       recursive: { type: 'boolean' },
+      format: { type: 'string' },
       help: { type: 'boolean' },
     },
   });
 
   if (values.help || positionals.length === 0) {
-    process.stdout.write('vc-expiry-watch <path> [--days <n>] [--revocation-list <file>] [--recursive]\n');
+    process.stdout.write('vc-expiry-watch <path> [--days <n>] [--revocation-list <file>] [--recursive] [--format table|json]\n');
     return;
   }
 
@@ -28,7 +30,8 @@ function run(argv) {
   const files = findCredentialFiles(positionals[0], { recursive: values.recursive });
   const report = buildReport(files, { days, revocationList });
 
-  process.stdout.write(formatTable(report.results) + '\n');
+  const output = values.format === 'json' ? formatJson(report.results) : formatTable(report.results);
+  process.stdout.write(output + '\n');
 }
 
 module.exports = { run };
