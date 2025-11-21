@@ -1,5 +1,6 @@
 'use strict';
 
+const path = require('path');
 const { parseArgs } = require('util');
 const { findCredentialFiles } = require('./lib/scan');
 const { loadRevocationList } = require('./lib/revocation');
@@ -16,12 +17,13 @@ function run(argv) {
       'revocation-list': { type: 'string' },
       recursive: { type: 'boolean' },
       format: { type: 'string' },
+      verbose: { type: 'boolean' },
       help: { type: 'boolean' },
     },
   });
 
   if (values.help || positionals.length === 0) {
-    process.stdout.write('vc-expiry-watch <path> [--days <n>] [--revocation-list <file>] [--recursive] [--format table|json]\n');
+    process.stdout.write('vc-expiry-watch <path> [--days <n>] [--revocation-list <file>] [--recursive] [--format table|json] [--verbose]\n');
     return;
   }
 
@@ -32,6 +34,10 @@ function run(argv) {
 
   const output = values.format === 'json' ? formatJson(report.results) : formatTable(report.results);
   process.stdout.write(output + '\n');
+
+  if (values.verbose) {
+    process.stdout.write(`\nScanned target: ${path.resolve(positionals[0])}\n`);
+  }
 }
 
 module.exports = { run };
