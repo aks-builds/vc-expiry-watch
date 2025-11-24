@@ -38,6 +38,9 @@ function run(argv) {
   if (values.verbose) {
     process.stdout.write(`\nScanned target: ${path.resolve(positionals[0])}\n`);
   }
+
+  const hasProblems = report.summary.expired > 0 || report.summary.revoked > 0 || report.summary.invalid > 0;
+  process.exitCode = hasProblems ? 1 : 0;
 }
 
 module.exports = { run };
