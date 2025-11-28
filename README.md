@@ -51,3 +51,10 @@ In addition to JSON-LD credentials, `.jwt` files containing a JWT-VC
 payload) are auto-detected and decoded. No signature verification is
 performed — this tool only inspects structure, expiry (`expirationDate`
 or numeric `exp`), and revocation status, all against local data.
+
+## Exit codes for CI
+
+`vc-expiry-watch` exits `0` when every scanned credential is valid (or
+merely upcoming), and exits `1` if any credential is expired, revoked,
+or structurally invalid — making it easy to wire into a CI pipeline as a
+credential-health gate.
