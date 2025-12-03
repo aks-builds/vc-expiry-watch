@@ -58,3 +58,11 @@ or numeric `exp`), and revocation status, all against local data.
 merely upcoming), and exits `1` if any credential is expired, revoked,
 or structurally invalid — making it easy to wire into a CI pipeline as a
 credential-health gate.
+
+## Fetching a remote status list (optional, untested live)
+
+`src/lib/fetchStatusList.js` is a thin wrapper around the global `fetch`
+API for pulling a real `StatusList2021Credential` from a live HTTPS
+endpoint. It is deliberately **not** covered by the automated test suite
+or CI, since those only ever touch local fixture files. Wire its result
+into `checkRevocation` yourself if you need live status-list checks.
