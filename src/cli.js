@@ -5,6 +5,7 @@ const { parseArgs } = require('util');
 const { findCredentialFiles } = require('./lib/scan');
 const { loadRevocationList } = require('./lib/revocation');
 const { buildReport } = require('./lib/report');
+const { loadConfig } = require('./lib/config');
 const { formatTable } = require('./lib/formatters/table');
 const { formatJson } = require('./lib/formatters/json');
 
@@ -22,21 +23,31 @@ function run(argv) {
     },
   });
 
-  if (values.help || positionals.length === 0) {
+  if (values.help) {
     process.stdout.write('vc-expiry-watch <path> [--days <n>] [--revocation-list <file>] [--recursive] [--format table|json] [--verbose]\n');
     return;
   }
 
-  const days = values.days ? Number(values.days) : undefined;
-  const revocationList = values['revocation-list'] ? loadRevocationList(values['revocation-list']) : undefined;
-  const files = findCredentialFiles(positionals[0], { recursive: values.recursive });
+  const config = loadConfig();
+  const target = positionals[0] || config.target;
+  if (!target) {
+    process.stderr.write('Error: no credential path provided\n');
+    process.exitCode = 1;
+    return;
+  }
+
+  const days = values.days ? Number(values.days) : config.days;
+  const revocationListPath = values['revocation-list'] || config.revocationList;
+  const format = values.format || config.format || 'table';
+  const revocationList = revocationListPath ? loadRevocationList(revocationListPath) : undefined;
+  const files = findCredentialFiles(target, { recursive: values.recursive ?? config.recursive });
   const report = buildReport(files, { days, revocationList });
 
-  const output = values.format === 'json' ? formatJson(report.results) : formatTable(report.results);
+  const output = format === 'json' ? formatJson(report.results) : formatTable(report.results);
   process.stdout.write(output + '\n');
 
   if (values.verbose) {
-    process.stdout.write(`\nScanned target: ${path.resolve(positionals[0])}\n`);
+    process.stdout.write(`\nScanned target: ${path.resolve(target)}\n`);
   }
 
   const hasProblems = report.summary.expired > 0 || report.summary.revoked > 0 || report.summary.invalid > 0;
