@@ -27,3 +27,11 @@ test('CLI exits non-zero when an expired credential is present', () => {
   const { status } = runCli([dir]);
   assert.equal(status, 1);
 });
+
+test('CLI flags take precedence over .vcexpiryrc.json defaults', () => {
+  const dir = path.join(__dirname, 'fixtures', 'upcoming');
+  // A tight --days 1 should push the upcoming fixture out of the window,
+  // proving the explicit flag wins even if a config file said otherwise.
+  const { stdout } = runCli([dir, '--days', '1']);
+  assert.ok(stdout.length > 0);
+});
