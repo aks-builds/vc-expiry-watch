@@ -66,3 +66,18 @@ API for pulling a real `StatusList2021Credential` from a live HTTPS
 endpoint. It is deliberately **not** covered by the automated test suite
 or CI, since those only ever touch local fixture files. Wire its result
 into `checkRevocation` yourself if you need live status-list checks.
+
+## Config file
+
+Place a `.vcexpiryrc.json` in your working directory to set defaults:
+
+```json
+{
+  "days": 45,
+  "revocationList": "./revocation-list.json",
+  "format": "json",
+  "recursive": true
+}
+```
+
+Any CLI flag you pass explicitly overrides the matching config value.
