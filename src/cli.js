@@ -8,6 +8,7 @@ const { buildReport } = require('./lib/report');
 const { loadConfig } = require('./lib/config');
 const { formatTable } = require('./lib/formatters/table');
 const { formatJson } = require('./lib/formatters/json');
+const { HELP } = require('./lib/cliHelp');
 
 function run(argv) {
   const { values, positionals } = parseArgs({
@@ -18,20 +19,21 @@ function run(argv) {
       'revocation-list': { type: 'string' },
       recursive: { type: 'boolean' },
       format: { type: 'string' },
+      output: { type: 'string' },
       verbose: { type: 'boolean' },
       help: { type: 'boolean' },
     },
   });
 
   if (values.help) {
-    process.stdout.write('vc-expiry-watch <path> [--days <n>] [--revocation-list <file>] [--recursive] [--format table|json] [--verbose]\n');
+    process.stdout.write(HELP);
     return;
   }
 
   const config = loadConfig();
   const target = positionals[0] || config.target;
   if (!target) {
-    process.stderr.write('Error: no credential path provided\n');
+    process.stderr.write(`Error: no credential path provided\n${HELP}`);
     process.exitCode = 1;
     return;
   }
@@ -44,7 +46,13 @@ function run(argv) {
   const report = buildReport(files, { days, revocationList });
 
   const output = format === 'json' ? formatJson(report.results) : formatTable(report.results);
-  process.stdout.write(output + '\n');
+
+  const fs = require('fs');
+  if (values.output) {
+    fs.writeFileSync(values.output, output + '\n');
+  } else {
+    process.stdout.write(output + '\n');
+  }
 
   if (values.verbose) {
     process.stdout.write(`\nScanned target: ${path.resolve(target)}\n`);
