@@ -35,3 +35,14 @@ test('CLI flags take precedence over .vcexpiryrc.json defaults', () => {
   const { stdout } = runCli([dir, '--days', '1']);
   assert.ok(stdout.length > 0);
 });
+
+test('CLI --output writes the report to a file', () => {
+  const fs = require('fs');
+  const os = require('os');
+  const dir = path.join(__dirname, 'fixtures', 'valid');
+  const outFile = path.join(os.tmpdir(), `vcw-out-${Date.now()}.txt`);
+  runCli([dir, '--output', outFile]);
+  const content = fs.readFileSync(outFile, 'utf8');
+  assert.ok(content.length > 0);
+  fs.unlinkSync(outFile);
+});
