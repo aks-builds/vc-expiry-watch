@@ -34,3 +34,10 @@ test('checkRevocation raises on out-of-range statusListIndex', () => {
   const list = loadRevocationList(path.join(__dirname, 'fixtures', 'revocation', 'statuslist2021.json'));
   assert.throws(() => isRevokedByIndex(list, 999), /out of range/);
 });
+
+test('loadRevocationList accepts an empty "revoked" array', () => {
+  const list = loadRevocationList(path.join(__dirname, 'fixtures', 'edge', 'empty-revocation-list.json'));
+  const { document } = loadCredential(path.join(__dirname, 'fixtures', 'valid', 'valid-credential.json'));
+  const result = checkRevocation(document, list);
+  assert.equal(result.revoked, false);
+});
