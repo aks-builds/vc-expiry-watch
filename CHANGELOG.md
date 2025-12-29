@@ -8,5 +8,9 @@
 - Expiry status: expired / upcoming (configurable window) / valid / no-expiry
 - JWT-VC auto-detection and decoding (no signature verification)
 - Revocation checks against local "simple" and StatusList2021 fixtures
-- Basic CLI with `--days` and `--revocation-list` flags
-- Table formatter for reports
+- Recursive directory scanning (`--recursive`)
+- JSON output format (`--format json`)
+- `.vcexpiryrc.json` config file support, with CLI flags taking precedence
+- Optional, CI-untested live fetch wrapper for remote status lists
+- `--output <file>` to write reports to disk
+- CLI exit codes suitable for CI gating
