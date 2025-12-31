@@ -1,5 +1,7 @@
 # vc-expiry-watch
 
+[![CI](https://github.com/aks-builds/vc-expiry-watch/actions/workflows/ci.yml/badge.svg)](https://github.com/aks-builds/vc-expiry-watch/actions/workflows/ci.yml)
+
 Verifiable Credentials rarely carry a live pipeline that watches them
 after issuance. Wallets, verifiers, and back-office systems accumulate
 JSON-LD and JWT-VC credentials whose `expirationDate` quietly slips into
