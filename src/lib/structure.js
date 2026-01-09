@@ -2,12 +2,23 @@
 
 const { REQUIRED_VC_FIELDS } = require('./constants');
 
+function normalizeContext(context) {
+  return Array.isArray(context) ? context : [context];
+}
+
 function validateStructure(document) {
   const errors = [];
 
   for (const field of REQUIRED_VC_FIELDS) {
     if (document[field] === undefined || document[field] === null) {
       errors.push(`Missing required field: ${field}`);
+    }
+  }
+
+  if (document['@context']) {
+    const contexts = normalizeContext(document['@context']);
+    if (contexts.length === 0 || contexts.some((c) => typeof c !== 'string')) {
+      errors.push('@context must be a string or array of strings');
     }
   }
 
