@@ -27,3 +27,10 @@ test('validateStructure accepts an array of credentialSubject objects', () => {
   const result = validateStructure(document);
   assert.equal(result.valid, true);
 });
+
+test('validateStructure accepts @context as a single string', () => {
+  const file = path.join(__dirname, 'fixtures', 'valid', 'string-context-credential.json');
+  const { document } = loadCredential(file);
+  const result = validateStructure(document);
+  assert.equal(result.valid, true);
+});
