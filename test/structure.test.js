@@ -34,3 +34,10 @@ test('validateStructure accepts @context as a single string', () => {
   const result = validateStructure(document);
   assert.equal(result.valid, true);
 });
+
+test('validateStructure does not falsely flag nested credentialSubject arrays with valid objects', () => {
+  const file = path.join(__dirname, 'fixtures', 'valid', 'multi-subject-credential.json');
+  const { document } = loadCredential(file);
+  const result = validateStructure(document);
+  assert.deepEqual(result.errors, []);
+});
