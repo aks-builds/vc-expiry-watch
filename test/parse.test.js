@@ -24,6 +24,6 @@ test('loadCredential detects and decodes a JWT-VC credential', () => {
 });
 
 test('loadCredential throws VCError for malformed JSON', () => {
-  const file = path.join(__dirname, 'fixtures', 'invalid', 'malformed.json');
+  const file = path.join(__dirname, 'fixtures', 'malformed', 'malformed.json');
   assert.throws(() => loadCredential(file), /Malformed JSON/);
 });
