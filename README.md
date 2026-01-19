@@ -83,3 +83,12 @@ Place a `.vcexpiryrc.json` in your working directory to set defaults:
 ```
 
 Any CLI flag you pass explicitly overrides the matching config value.
+
+## Troubleshooting
+
+- **"Cannot read file"** — the path passed doesn't exist or isn't readable.
+- **"Malformed JSON"** — the `.json` credential file isn't valid JSON.
+- **"Malformed JWT"** — the `.jwt` file isn't a well-formed 3-part JWT.
+- **"Unrecognized revocation list format"** — the file passed to
+  `--revocation-list` is neither a `{ "revoked": [...] }` list nor a
+  `StatusList2021Credential` with an `encodedList`.
