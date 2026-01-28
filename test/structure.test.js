@@ -41,3 +41,14 @@ test('validateStructure does not falsely flag nested credentialSubject arrays wi
   const result = validateStructure(document);
   assert.deepEqual(result.errors, []);
 });
+
+test('validateStructure flags a credential missing @context entirely', () => {
+  const result = require('../src/lib/structure').validateStructure({
+    type: ['VerifiableCredential'],
+    issuer: 'did:web:example.edu',
+    issuanceDate: '2024-01-01T00:00:00Z',
+    credentialSubject: { id: 'did:example:nocontext' },
+  });
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some((e) => e.includes('@context')));
+});
