@@ -52,3 +52,11 @@ test('validateStructure flags a credential missing @context entirely', () => {
   assert.equal(result.valid, false);
   assert.ok(result.errors.some((e) => e.includes('@context')));
 });
+
+test('validateStructure flags a credential missing issuanceDate', () => {
+  const file = path.join(__dirname, 'fixtures', 'invalid', 'missing-issuance-date-credential.json');
+  const { document } = loadCredential(file);
+  const result = validateStructure(document);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some((e) => e.includes('issuanceDate')));
+});
