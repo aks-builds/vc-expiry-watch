@@ -1,6 +1,7 @@
 'use strict';
 
 const path = require('path');
+const fs = require('fs');
 const { parseArgs } = require('util');
 const { findCredentialFiles } = require('./lib/scan');
 const { loadRevocationList } = require('./lib/revocation');
@@ -8,6 +9,7 @@ const { buildReport } = require('./lib/report');
 const { loadConfig } = require('./lib/config');
 const { formatTable } = require('./lib/formatters/table');
 const { formatJson } = require('./lib/formatters/json');
+const { formatCsv } = require('./lib/formatters/csv');
 const { HELP } = require('./lib/cliHelp');
 
 function run(argv) {
@@ -45,9 +47,11 @@ function run(argv) {
   const files = findCredentialFiles(target, { recursive: values.recursive ?? config.recursive });
   const report = buildReport(files, { days, revocationList });
 
-  const output = format === 'json' ? formatJson(report.results) : formatTable(report.results);
+  let output;
+  if (format === 'json') output = formatJson(report.results);
+  else if (format === 'csv') output = formatCsv(report.results);
+  else output = formatTable(report.results);
 
-  const fs = require('fs');
   if (values.output) {
     fs.writeFileSync(values.output, output + '\n');
   } else {
