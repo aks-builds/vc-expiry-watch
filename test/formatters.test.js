@@ -16,3 +16,11 @@ test('formatTable pads columns and includes a header separator', () => {
   assert.equal(lines[0].includes('File'), true);
   assert.ok(lines[1].startsWith('-'));
 });
+
+test('formatCsv emits a header row and one row per result', () => {
+  const { formatCsv } = require('../src/lib/formatters/csv');
+  const out = formatCsv([{ file: 'a.json', status: 'valid', expirationDate: null }]);
+  const lines = out.split('\n');
+  assert.equal(lines[0], 'file,status,expirationDate');
+  assert.equal(lines.length, 2);
+});
