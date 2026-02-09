@@ -21,4 +21,4 @@ function formatCsv(results) {
   return lines.join('\n');
 }
 
-module.exports = { formatCsv };
+module.exports = { formatCsv, escapeCsv };
