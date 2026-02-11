@@ -24,3 +24,10 @@ test('formatCsv emits a header row and one row per result', () => {
   assert.equal(lines[0], 'file,status,expirationDate');
   assert.equal(lines.length, 2);
 });
+
+test('escapeCsv wraps values containing commas or quotes', () => {
+  const { escapeCsv } = require('../src/lib/formatters/csv');
+  assert.equal(escapeCsv('Example, Inc.'), '"Example, Inc."');
+  assert.equal(escapeCsv('say "hi"'), '"say ""hi"""');
+  assert.equal(escapeCsv('plain'), 'plain');
+});
