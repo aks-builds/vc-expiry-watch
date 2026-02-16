@@ -92,3 +92,9 @@ Any CLI flag you pass explicitly overrides the matching config value.
 - **"Unrecognized revocation list format"** — the file passed to
   `--revocation-list` is neither a `{ "revoked": [...] }` list nor a
   `StatusList2021Credential` with an `encodedList`.
+
+## Output formats
+
+`--format table` (default), `--format json`, and `--format csv` are all
+supported, and can be combined with `--output <file>` to write the
+report to disk instead of stdout.
