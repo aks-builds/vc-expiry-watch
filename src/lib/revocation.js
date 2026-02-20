@@ -3,6 +3,8 @@
 const fs = require('fs');
 const { VCError } = require('./errors');
 
+const bitstringCache = new WeakMap();
+
 function loadRevocationList(filePath) {
   let raw;
   try {
@@ -28,12 +30,15 @@ function loadRevocationList(filePath) {
   throw new VCError('Unrecognized revocation list format', 'UNKNOWN_REVOCATION_FORMAT');
 }
 
-function decodeBitstring(encodedList) {
-  return Buffer.from(encodedList, 'base64');
+function decodeBitstring(list) {
+  if (!bitstringCache.has(list)) {
+    bitstringCache.set(list, Buffer.from(list.encodedList, 'base64'));
+  }
+  return bitstringCache.get(list);
 }
 
 function isRevokedByIndex(list, index) {
-  const buf = decodeBitstring(list.encodedList);
+  const buf = decodeBitstring(list);
   const byteIndex = Math.floor(index / 8);
   if (byteIndex >= buf.length) {
     throw new VCError(`Status list index ${index} out of range`, 'INDEX_OUT_OF_RANGE');
