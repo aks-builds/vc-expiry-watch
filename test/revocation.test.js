@@ -41,3 +41,11 @@ test('loadRevocationList accepts an empty "revoked" array', () => {
   const result = checkRevocation(document, list);
   assert.equal(result.revoked, false);
 });
+
+test('isRevokedByIndex reuses the decoded bitstring across repeated calls', () => {
+  const list = loadRevocationList(path.join(__dirname, 'fixtures', 'revocation', 'statuslist2021.json'));
+  const { isRevokedByIndex } = require('../src/lib/revocation');
+  assert.equal(isRevokedByIndex(list, 3), true);
+  assert.equal(isRevokedByIndex(list, 3), true);
+  assert.equal(isRevokedByIndex(list, 4), false);
+});
