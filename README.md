@@ -98,3 +98,11 @@ Any CLI flag you pass explicitly overrides the matching config value.
 `--format table` (default), `--format json`, and `--format csv` are all
 supported, and can be combined with `--output <file>` to write the
 report to disk instead of stdout.
+
+### Examples
+
+```
+vc-expiry-watch ./credentials --recursive --format json
+vc-expiry-watch ./credentials --recursive --format csv --output report.csv
+vc-expiry-watch ./credentials --revocation-list ./revocation-list.json
+```
