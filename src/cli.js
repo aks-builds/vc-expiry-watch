@@ -53,7 +53,7 @@ function run(argv) {
   else output = formatTable(report.results);
 
   if (values.output) {
-    fs.writeFileSync(values.output, output + '\n');
+    fs.writeFileSync(values.output, output.endsWith('\n') ? output : output + '\n');
   } else {
     process.stdout.write(output + '\n');
   }
