@@ -1,6 +1,7 @@
 'use strict';
 
 const { REQUIRED_VC_FIELDS } = require('./constants');
+const { validateIssuer } = require('./issuer');
 
 function normalizeContext(context) {
   return Array.isArray(context) ? context : [context];
@@ -36,6 +37,10 @@ function validateStructure(document) {
     if (subjects.length === 0 || subjects.some((s) => typeof s !== 'object' || s === null)) {
       errors.push('credentialSubject must be an object or non-empty array of objects');
     }
+  }
+
+  if (document.issuer !== undefined && !validateIssuer(document.issuer)) {
+    errors.push('issuer must be a DID or HTTPS URL (string or object with id)');
   }
 
   return { valid: errors.length === 0, errors };
