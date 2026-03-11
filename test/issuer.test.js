@@ -15,3 +15,11 @@ test('validateIssuer accepts an object with a DID id', () => {
 test('validateIssuer rejects a plain non-DID, non-URL string', () => {
   assert.equal(validateIssuer('example-university'), false);
 });
+
+test('validateIssuer accepts a did:web issuer object loaded from a fixture', () => {
+  const path = require('path');
+  const { loadCredential } = require('../src/lib/parse');
+  const file = path.join(__dirname, 'fixtures', 'issuer', 'did-web-object-credential.json');
+  const { document } = loadCredential(file);
+  assert.equal(validateIssuer(document.issuer), true);
+});
