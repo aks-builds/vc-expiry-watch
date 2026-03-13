@@ -1,6 +1,8 @@
 'use strict';
 
-const DID_METHOD_REGEX = /^did:[a-z0-9]+:.+/i;
+// Matches any registered DID method syntax, e.g. did:web:, did:key:, did:ion:,
+// did:ethr:, not just did:web: which was the only method exercised so far.
+const DID_METHOD_REGEX = /^did:[a-z0-9]+:[A-Za-z0-9._:%-]+$/i;
 
 function validateIssuer(issuer) {
   if (typeof issuer === 'string') {
