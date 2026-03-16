@@ -23,3 +23,8 @@ test('validateIssuer accepts a did:web issuer object loaded from a fixture', () 
   const { document } = loadCredential(file);
   assert.equal(validateIssuer(document.issuer), true);
 });
+
+test('validateIssuer accepts did:key and did:ion issuers', () => {
+  assert.equal(validateIssuer('did:key:z6MkfriQhqgo6dEtxxKQZWXWmxWtC13XJnnG5FCkfMTM4RGD'), true);
+  assert.equal(validateIssuer('did:ion:EiClkZMDxPKqC9c-umQfPkGZ9zQtLoAOhr72vXcTNiiA1w'), true);
+});
