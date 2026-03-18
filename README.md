@@ -106,3 +106,9 @@ vc-expiry-watch ./credentials --recursive --format json
 vc-expiry-watch ./credentials --recursive --format csv --output report.csv
 vc-expiry-watch ./credentials --revocation-list ./revocation-list.json
 ```
+
+## Issuer validation
+
+`issuer` is accepted either as a DID string (any `did:<method>:...`), an
+HTTPS URL, or an object with an `id` in one of those forms. Anything
+else is reported as a structural error.
