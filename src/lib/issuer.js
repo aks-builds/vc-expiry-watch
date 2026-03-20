@@ -1,8 +1,6 @@
 'use strict';
 
-// Matches any registered DID method syntax, e.g. did:web:, did:key:, did:ion:,
-// did:ethr:, not just did:web: which was the only method exercised so far.
-const DID_METHOD_REGEX = /^did:[a-z0-9]+:[A-Za-z0-9._:%-]+$/i;
+const { DID_METHOD_REGEX } = require('./constants');
 
 function validateIssuer(issuer) {
   if (typeof issuer === 'string') {
@@ -14,4 +12,4 @@ function validateIssuer(issuer) {
   return false;
 }
 
-module.exports = { validateIssuer, DID_METHOD_REGEX };
+module.exports = { validateIssuer };
