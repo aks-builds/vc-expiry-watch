@@ -11,6 +11,7 @@ const { formatTable } = require('./lib/formatters/table');
 const { formatJson } = require('./lib/formatters/json');
 const { formatCsv } = require('./lib/formatters/csv');
 const { HELP } = require('./lib/cliHelp');
+const pkg = require('../package.json');
 
 function run(argv) {
   const { values, positionals } = parseArgs({
@@ -24,11 +25,16 @@ function run(argv) {
       output: { type: 'string' },
       verbose: { type: 'boolean' },
       help: { type: 'boolean' },
+      version: { type: 'boolean' },
     },
   });
 
   if (values.help) {
     process.stdout.write(HELP);
+    return;
+  }
+  if (values.version) {
+    process.stdout.write(`${pkg.version}\n`);
     return;
   }
 
