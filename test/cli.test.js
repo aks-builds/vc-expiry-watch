@@ -46,3 +46,9 @@ test('CLI --output writes the report to a file', () => {
   assert.ok(content.length > 0);
   fs.unlinkSync(outFile);
 });
+
+test('CLI --version prints the package.json version', () => {
+  const pkg = require('../package.json');
+  const { stdout } = runCli(['--version']);
+  assert.equal(stdout.trim(), pkg.version);
+});
