@@ -9,9 +9,11 @@ Options:
   --days <n>              Days threshold for "upcoming" expiry warning (default 30)
   --revocation-list <p>   Path to a local revocation/status list fixture
   --recursive             Scan directories recursively
-  --format <table|json>   Output format (default table)
+  --format <table|json|csv>  Output format (default table)
+  --output <file>         Write report to a file instead of stdout
   --verbose               Print extra diagnostic info
   --help                  Show this help text
+  --version               Show version
 `;
 
 module.exports = { HELP };
