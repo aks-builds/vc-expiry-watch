@@ -52,3 +52,9 @@ test('CLI --version prints the package.json version', () => {
   const { stdout } = runCli(['--version']);
   assert.equal(stdout.trim(), pkg.version);
 });
+
+test('CLI --help prints usage text', () => {
+  const { stdout } = runCli(['--help']);
+  assert.ok(stdout.includes('Usage:'));
+  assert.ok(stdout.includes('--revocation-list'));
+});
