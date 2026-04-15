@@ -14,20 +14,28 @@ const { HELP } = require('./lib/cliHelp');
 const pkg = require('../package.json');
 
 function run(argv) {
-  const { values, positionals } = parseArgs({
-    args: argv,
-    allowPositionals: true,
-    options: {
-      days: { type: 'string' },
-      'revocation-list': { type: 'string' },
-      recursive: { type: 'boolean' },
-      format: { type: 'string' },
-      output: { type: 'string' },
-      verbose: { type: 'boolean' },
-      help: { type: 'boolean' },
-      version: { type: 'boolean' },
-    },
-  });
+  let values;
+  let positionals;
+  try {
+    ({ values, positionals } = parseArgs({
+      args: argv,
+      allowPositionals: true,
+      options: {
+        days: { type: 'string' },
+        'revocation-list': { type: 'string' },
+        recursive: { type: 'boolean' },
+        format: { type: 'string' },
+        output: { type: 'string' },
+        verbose: { type: 'boolean' },
+        help: { type: 'boolean' },
+        version: { type: 'boolean' },
+      },
+    }));
+  } catch (err) {
+    process.stderr.write(`Error: ${err.message}\n${HELP}`);
+    process.exitCode = 1;
+    return;
+  }
 
   if (values.help) {
     process.stdout.write(HELP);
