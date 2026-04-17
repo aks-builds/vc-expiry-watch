@@ -58,3 +58,9 @@ test('CLI --help prints usage text', () => {
   assert.ok(stdout.includes('Usage:'));
   assert.ok(stdout.includes('--revocation-list'));
 });
+
+test('CLI reports an error for an unrecognized flag', () => {
+  const dir = path.join(__dirname, 'fixtures', 'valid');
+  const { status, stdout } = runCli([dir, '--not-a-real-flag']);
+  assert.equal(status, 1);
+});
