@@ -112,3 +112,16 @@ vc-expiry-watch ./credentials --revocation-list ./revocation-list.json
 `issuer` is accepted either as a DID string (any `did:<method>:...`), an
 HTTPS URL, or an object with an `id` in one of those forms. Anything
 else is reported as a structural error.
+
+## CLI reference
+
+| Flag | Description |
+| --- | --- |
+| `--days <n>` | Days threshold for "upcoming" expiry (default 30) |
+| `--revocation-list <path>` | Local revocation/status list fixture |
+| `--recursive` | Scan directories recursively |
+| `--format <table\|json\|csv>` | Output format (default table) |
+| `--output <file>` | Write report to a file instead of stdout |
+| `--verbose` | Print extra diagnostic info |
+| `--help` | Show usage |
+| `--version` | Show version |
