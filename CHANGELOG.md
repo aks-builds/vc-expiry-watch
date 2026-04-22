@@ -12,8 +12,10 @@
 - Table, JSON, and CSV output formats
 - `.vcexpiryrc.json` config file support, with CLI flags taking precedence
 - Optional, CI-untested live fetch wrapper for remote status lists
-- `--output <file>` to write reports to disk
+- `--output`, `--verbose`, `--version`, `--help` CLI flags
 - CLI exit codes suitable for CI gating
+- `package.json` `bin`/`files`/`keywords` fields for npm packaging
 
 ### Fixed
 - `npm test` now uses bare `node --test` for correct default discovery
+- Unknown CLI flags now produce a clear error instead of a crash
