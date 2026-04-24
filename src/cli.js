@@ -13,24 +13,44 @@ const { formatCsv } = require('./lib/formatters/csv');
 const { HELP } = require('./lib/cliHelp');
 const pkg = require('../package.json');
 
+function parseCliArgs(argv) {
+  return parseArgs({
+    args: argv,
+    allowPositionals: true,
+    options: {
+      days: { type: 'string' },
+      'revocation-list': { type: 'string' },
+      recursive: { type: 'boolean' },
+      format: { type: 'string' },
+      output: { type: 'string' },
+      verbose: { type: 'boolean' },
+      help: { type: 'boolean' },
+      version: { type: 'boolean' },
+    },
+  });
+}
+
+function resolveOptions(values, positionals) {
+  const config = loadConfig();
+  const target = positionals[0] || config.target;
+  const days = values.days ? Number(values.days) : config.days;
+  const revocationListPath = values['revocation-list'] || config.revocationList;
+  const format = values.format || config.format || 'table';
+  const recursive = values.recursive ?? config.recursive;
+  return { target, days, revocationListPath, format, recursive };
+}
+
+function formatResults(results, format) {
+  if (format === 'json') return formatJson(results);
+  if (format === 'csv') return formatCsv(results);
+  return formatTable(results);
+}
+
 function run(argv) {
   let values;
   let positionals;
   try {
-    ({ values, positionals } = parseArgs({
-      args: argv,
-      allowPositionals: true,
-      options: {
-        days: { type: 'string' },
-        'revocation-list': { type: 'string' },
-        recursive: { type: 'boolean' },
-        format: { type: 'string' },
-        output: { type: 'string' },
-        verbose: { type: 'boolean' },
-        help: { type: 'boolean' },
-        version: { type: 'boolean' },
-      },
-    }));
+    ({ values, positionals } = parseCliArgs(argv));
   } catch (err) {
     process.stderr.write(`Error: ${err.message}\n${HELP}`);
     process.exitCode = 1;
@@ -46,25 +66,17 @@ function run(argv) {
     return;
   }
 
-  const config = loadConfig();
-  const target = positionals[0] || config.target;
+  const { target, days, revocationListPath, format, recursive } = resolveOptions(values, positionals);
   if (!target) {
     process.stderr.write(`Error: no credential path provided\n${HELP}`);
     process.exitCode = 1;
     return;
   }
 
-  const days = values.days ? Number(values.days) : config.days;
-  const revocationListPath = values['revocation-list'] || config.revocationList;
-  const format = values.format || config.format || 'table';
   const revocationList = revocationListPath ? loadRevocationList(revocationListPath) : undefined;
-  const files = findCredentialFiles(target, { recursive: values.recursive ?? config.recursive });
+  const files = findCredentialFiles(target, { recursive });
   const report = buildReport(files, { days, revocationList });
-
-  let output;
-  if (format === 'json') output = formatJson(report.results);
-  else if (format === 'csv') output = formatCsv(report.results);
-  else output = formatTable(report.results);
+  const output = formatResults(report.results, format);
 
   if (values.output) {
     fs.writeFileSync(values.output, output.endsWith('\n') ? output : output + '\n');
@@ -80,4 +92,4 @@ function run(argv) {
   process.exitCode = hasProblems ? 1 : 0;
 }
 
-module.exports = { run };
+module.exports = { run, parseCliArgs, resolveOptions, formatResults };
