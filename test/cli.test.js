@@ -64,3 +64,10 @@ test('CLI reports an error for an unrecognized flag', () => {
   const { status, stdout } = runCli([dir, '--not-a-real-flag']);
   assert.equal(status, 1);
 });
+
+test('CLI module exports run() and internal helpers for direct testing', () => {
+  const cliModule = require('../src/cli');
+  assert.equal(typeof cliModule.run, 'function');
+  assert.equal(typeof cliModule.parseCliArgs, 'function');
+  assert.equal(typeof cliModule.resolveOptions, 'function');
+});
