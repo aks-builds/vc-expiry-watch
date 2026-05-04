@@ -1,0 +1,18 @@
+{
+  "@context": [
+    "https://w3id.org/vc/status-list/2021/v1"
+  ],
+  "id": "https://example.edu/status/2",
+  "type": [
+    "VerifiableCredential",
+    "StatusList2021Credential"
+  ],
+  "issuer": "did:web:example.edu",
+  "issuanceDate": "2024-06-01T00:00:00Z",
+  "credentialSubject": {
+    "id": "https://example.edu/status/2#list",
+    "type": "StatusList2021",
+    "statusPurpose": "revocation",
+    "encodedList": "AAQ="
+  }
+}
