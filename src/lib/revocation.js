@@ -30,7 +30,7 @@ function loadRevocationList(filePath) {
   throw new VCError('Unrecognized revocation list format', 'UNKNOWN_REVOCATION_FORMAT');
 }
 
-function decodeBitstring(list) {
+function getBitstring(list) {
   if (!bitstringCache.has(list)) {
     bitstringCache.set(list, Buffer.from(list.encodedList, 'base64'));
   }
@@ -38,10 +38,13 @@ function decodeBitstring(list) {
 }
 
 function isRevokedByIndex(list, index) {
-  const buf = decodeBitstring(list);
+  const buf = getBitstring(list);
   const byteIndex = Math.floor(index / 8);
   if (byteIndex >= buf.length) {
-    throw new VCError(`Status list index ${index} out of range`, 'INDEX_OUT_OF_RANGE');
+    throw new VCError(
+      `Status list index ${index} out of range (list has ${buf.length * 8} bits)`,
+      'INDEX_OUT_OF_RANGE'
+    );
   }
   const bitIndex = index % 8;
   return (buf[byteIndex] & (0x80 >> bitIndex)) !== 0;
