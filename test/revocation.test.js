@@ -49,3 +49,9 @@ test('isRevokedByIndex reuses the decoded bitstring across repeated calls', () =
   assert.equal(isRevokedByIndex(list, 3), true);
   assert.equal(isRevokedByIndex(list, 4), false);
 });
+
+test('isRevokedByIndex error message reports the bitstring bit length', () => {
+  const list = loadRevocationList(path.join(__dirname, 'fixtures', 'revocation', 'statuslist2021.json'));
+  const { isRevokedByIndex } = require('../src/lib/revocation');
+  assert.throws(() => isRevokedByIndex(list, 999), /list has 16 bits/);
+});
