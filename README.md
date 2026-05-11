@@ -125,3 +125,13 @@ else is reported as a structural error.
 | `--verbose` | Print extra diagnostic info |
 | `--help` | Show usage |
 | `--version` | Show version |
+
+### Revocation list format comparison
+
+| Format | Shape | Lookup key |
+| --- | --- | --- |
+| `simple` | `{ "revoked": ["<id>", ...] }` | credential `id` |
+| `statuslist2021` | `StatusList2021Credential` with `encodedList` | `credentialStatus.statusListIndex` |
+
+The format is auto-detected from the file passed to
+`--revocation-list`; no separate flag is needed.
