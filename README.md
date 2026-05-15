@@ -135,3 +135,10 @@ else is reported as a structural error.
 
 The format is auto-detected from the file passed to
 `--revocation-list`; no separate flag is needed.
+
+## Status priority
+
+When a credential trips more than one check at once, the report shows a
+single, prioritized status: **revoked** > **invalid** (structural) >
+**expired** > **upcoming** > **no-expiry** > **valid**. A revoked
+credential is always reported as `revoked`, even if it has also expired.
