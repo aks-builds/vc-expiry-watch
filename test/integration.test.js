@@ -27,3 +27,16 @@ test('end-to-end: a revoked-and-expired credential is reported as revoked', () =
   const report = buildReport(files, { now: NOW, revocationList: list });
   assert.equal(report.results[0].status, 'revoked');
 });
+
+test('end-to-end: buildReport summary counts match the sorted results', () => {
+  const files = [
+    path.join(__dirname, 'fixtures', 'valid', 'valid-credential.json'),
+    path.join(__dirname, 'fixtures', 'upcoming', 'upcoming-credential.json'),
+    path.join(__dirname, 'fixtures', 'no-expiry', 'no-expiry-credential.json'),
+  ];
+  const report = buildReport(files, { now: NOW });
+  assert.equal(report.summary.valid, 1);
+  assert.equal(report.summary.upcoming, 1);
+  assert.equal(report.summary['no-expiry'], 1);
+  assert.equal(report.summary.total, 3);
+});
