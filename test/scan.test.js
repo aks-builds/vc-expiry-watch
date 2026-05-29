@@ -28,3 +28,7 @@ test('findCredentialFiles does not recurse by default', () => {
   const files = findCredentialFiles(dir);
   assert.equal(files.length, 0);
 });
+
+test('findCredentialFiles throws for a nonexistent path', () => {
+  assert.throws(() => findCredentialFiles(path.join(__dirname, 'fixtures', 'does-not-exist')));
+});
