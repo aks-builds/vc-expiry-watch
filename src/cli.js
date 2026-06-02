@@ -24,6 +24,7 @@ function parseCliArgs(argv) {
       format: { type: 'string' },
       output: { type: 'string' },
       verbose: { type: 'boolean' },
+      quiet: { type: 'boolean' },
       help: { type: 'boolean' },
       version: { type: 'boolean' },
     },
@@ -80,7 +81,7 @@ function run(argv) {
 
   if (values.output) {
     fs.writeFileSync(values.output, output.endsWith('\n') ? output : output + '\n');
-  } else {
+  } else if (!values.quiet) {
     process.stdout.write(output + '\n');
   }
 

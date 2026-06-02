@@ -11,6 +11,7 @@ Options:
   --recursive             Scan directories recursively
   --format <table|json|csv>  Output format (default table)
   --output <file>         Write report to a file instead of stdout
+  --quiet                 Suppress non-error output
   --verbose               Print extra diagnostic info
   --help                  Show this help text
   --version               Show version
