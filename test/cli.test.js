@@ -71,3 +71,10 @@ test('CLI module exports run() and internal helpers for direct testing', () => {
   assert.equal(typeof cliModule.parseCliArgs, 'function');
   assert.equal(typeof cliModule.resolveOptions, 'function');
 });
+
+test('CLI --quiet suppresses the report but still sets the exit code', () => {
+  const dir = path.join(__dirname, 'fixtures', 'expired');
+  const { stdout, status } = runCli([dir, '--quiet']);
+  assert.equal(stdout, '');
+  assert.equal(status, 1);
+});
