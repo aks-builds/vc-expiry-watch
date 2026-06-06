@@ -47,6 +47,11 @@ function formatResults(results, format) {
   return formatTable(results);
 }
 
+function fail(message) {
+  process.stderr.write(`Error: ${message}\n`);
+  process.exitCode = 1;
+}
+
 function run(argv) {
   let values;
   let positionals;
@@ -69,13 +74,18 @@ function run(argv) {
 
   const { target, days, revocationListPath, format, recursive } = resolveOptions(values, positionals);
   if (!target) {
-    process.stderr.write(`Error: no credential path provided\n${HELP}`);
-    process.exitCode = 1;
+    fail(`no credential path provided\n${HELP}`);
     return;
   }
 
   const revocationList = revocationListPath ? loadRevocationList(revocationListPath) : undefined;
   const files = findCredentialFiles(target, { recursive });
+
+  if (files.length === 0) {
+    fail(`no credential files found at ${target}`);
+    return;
+  }
+
   const report = buildReport(files, { days, revocationList });
   const output = formatResults(report.results, format);
 
