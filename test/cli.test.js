@@ -78,3 +78,9 @@ test('CLI --quiet suppresses the report but still sets the exit code', () => {
   assert.equal(stdout, '');
   assert.equal(status, 1);
 });
+
+test('CLI errors when the target directory has no credential files', () => {
+  const dir = path.join(__dirname, 'fixtures', 'empty');
+  const { status } = runCli([dir]);
+  assert.equal(status, 1);
+});
