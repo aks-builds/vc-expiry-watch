@@ -142,3 +142,16 @@ When a credential trips more than one check at once, the report shows a
 single, prioritized status: **revoked** > **invalid** (structural) >
 **expired** > **upcoming** > **no-expiry** > **valid**. A revoked
 credential is always reported as `revoked`, even if it has also expired.
+
+## FAQ
+
+**Does this verify cryptographic signatures?**
+No. It only checks expiry, structure, and revocation against local
+data. Pair it with a real VC verification library for signature checks.
+
+**Does it call any live network endpoints during tests?**
+No. All tests run against local fixture files. `fetchStatusList.js` is
+the one optional exception, and it is never exercised by the test suite.
+
+**What happens if I point it at a directory with no `.json`/`.jwt` files?**
+The CLI exits with an error and a non-zero status code.
