@@ -5,13 +5,18 @@ const { VCError } = require('./errors');
 
 const bitstringCache = new WeakMap();
 
-function loadRevocationList(filePath) {
+function readJsonFile(filePath, notFoundMessage, code) {
   let raw;
   try {
     raw = fs.readFileSync(filePath, 'utf8');
   } catch (err) {
-    throw new VCError(`Cannot read revocation list: ${filePath}`, 'FILE_READ_ERROR');
+    throw new VCError(notFoundMessage, code);
   }
+  return raw;
+}
+
+function loadRevocationList(filePath) {
+  const raw = readJsonFile(filePath, `Cannot read revocation list: ${filePath}`, 'FILE_READ_ERROR');
   let data;
   try {
     data = JSON.parse(raw);
