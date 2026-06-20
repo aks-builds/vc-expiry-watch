@@ -24,3 +24,7 @@ test('base64UrlDecode round-trips base64url text', () => {
 test('decodeJwt throws VCError on malformed JWT', () => {
   assert.throws(() => decodeJwt('only.two.parts.oops'), /Malformed JWT/);
 });
+
+test('decodeJwt throws VCError when the payload segment is not valid base64url JSON', () => {
+  assert.throws(() => decodeJwt('eyJhbGciOiJub25lIn0.!!!not-valid-base64url!!!.'), /Malformed JWT/);
+});
