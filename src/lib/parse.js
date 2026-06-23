@@ -15,7 +15,13 @@ function loadCredential(filePath) {
   const trimmed = raw.trim();
 
   if (looksLikeJwt(trimmed)) {
-    const { payload } = decodeJwt(trimmed);
+    let payload;
+    try {
+      payload = decodeJwt(trimmed).payload;
+    } catch (err) {
+      if (err instanceof VCError) throw err;
+      throw new VCError(`Malformed JWT in ${filePath}: ${err.message}`, 'MALFORMED_JWT');
+    }
     const document = payload.vc || payload;
     return { format: 'jwt-vc', filePath, raw: trimmed, document, jwtPayload: payload };
   }
