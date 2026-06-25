@@ -155,3 +155,18 @@ the one optional exception, and it is never exercised by the test suite.
 
 **What happens if I point it at a directory with no `.json`/`.jwt` files?**
 The CLI exits with an error and a non-zero status code.
+
+## Architecture
+
+```
+bin/vc-expiry-watch.js   -> thin executable, delegates to src/cli.js
+src/cli.js               -> argument parsing, option resolution, output
+src/index.js             -> programmatic library API
+src/lib/parse.js         -> JSON-LD / JWT-VC loading and format detection
+src/lib/structure.js     -> required-field + issuer + type validation
+src/lib/expiry.js        -> expirationDate / exp-claim status logic
+src/lib/revocation.js    -> simple-list / StatusList2021 revocation checks
+src/lib/scan.js          -> file/directory resolution
+src/lib/report.js        -> combines the above into one prioritized status
+src/lib/formatters/*     -> table / json / csv rendering
+```
