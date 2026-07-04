@@ -15,13 +15,18 @@ function checkExpiry(document, options = {}) {
   }
 
   const remaining = daysBetween(now, expirationDate);
+  const remainingWhole = Math.floor(remaining);
+
   if (remaining < 0) {
-    return { status: STATUS.EXPIRED, expirationDate, daysRemaining: Math.floor(remaining) };
+    return { status: STATUS.EXPIRED, expirationDate, daysRemaining: remainingWhole };
   }
-  if (remaining <= days) {
-    return { status: STATUS.UPCOMING, expirationDate, daysRemaining: Math.floor(remaining) };
+  // Use the whole-day count for the boundary comparison so a credential
+  // expiring at exactly the N-day mark is still flagged "upcoming"
+  // instead of slipping into "valid" due to sub-day floating point drift.
+  if (remainingWhole <= days) {
+    return { status: STATUS.UPCOMING, expirationDate, daysRemaining: remainingWhole };
   }
-  return { status: STATUS.VALID, expirationDate, daysRemaining: Math.floor(remaining) };
+  return { status: STATUS.VALID, expirationDate, daysRemaining: remainingWhole };
 }
 
 module.exports = { checkExpiry };
