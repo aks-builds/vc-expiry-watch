@@ -1,5 +1,8 @@
 # vc-expiry-watch
 
+
+Monitor issued Verifiable Credentials for expiry, structural drift,
+and revocation, entirely offline.
 [![CI](https://github.com/aks-builds/vc-expiry-watch/actions/workflows/ci.yml/badge.svg)](https://github.com/aks-builds/vc-expiry-watch/actions/workflows/ci.yml)
 
 Verifiable Credentials rarely carry a live pipeline that watches them
