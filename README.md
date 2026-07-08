@@ -173,3 +173,11 @@ src/lib/scan.js          -> file/directory resolution
 src/lib/report.js        -> combines the above into one prioritized status
 src/lib/formatters/*     -> table / json / csv rendering
 ```
+
+## Acknowledgments
+
+Built against the [W3C Verifiable Credentials Data Model](https://www.w3.org/TR/vc-data-model/),
+the [W3C DID Core](https://www.w3.org/TR/did-core/) specification, and the
+[StatusList2021](https://w3c.github.io/vc-status-list-2021/) revocation
+mechanism. This project is an independent utility and is not affiliated
+with the W3C.
