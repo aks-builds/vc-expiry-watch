@@ -1,6 +1,5 @@
 # vc-expiry-watch
 
-
 Monitor issued Verifiable Credentials for expiry, structural drift,
 and revocation, entirely offline.
 [![CI](https://github.com/aks-builds/vc-expiry-watch/actions/workflows/ci.yml/badge.svg)](https://github.com/aks-builds/vc-expiry-watch/actions/workflows/ci.yml)
@@ -23,11 +22,11 @@ that ingests local Verifiable Credential files and reports:
 vc-expiry-watch <path> [options]
 ```
 
-More options and a full report format are coming as the tool grows.
+```
+node bin/vc-expiry-watch.js examples/credentials --recursive --revocation-list examples/demo-revocation-list.json
+```
 
-## Status
-
-Early development. Not yet published to npm.
+![vc-expiry-watch scanning a directory of demo credentials and printing a table report with valid, upcoming, expired, and revoked statuses](.github/media/cli-report-demo.svg)
 
 ## Structural validation
 
@@ -181,3 +180,4 @@ the [W3C DID Core](https://www.w3.org/TR/did-core/) specification, and the
 [StatusList2021](https://w3c.github.io/vc-status-list-2021/) revocation
 mechanism. This project is an independent utility and is not affiliated
 with the W3C.
+
