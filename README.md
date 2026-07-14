@@ -181,3 +181,11 @@ the [W3C DID Core](https://www.w3.org/TR/did-core/) specification, and the
 mechanism. This project is an independent utility and is not affiliated
 with the W3C.
 
+## Tags
+
+`verifiable-credentials` `did` `digital-identity` `w3c` `cli`
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+
