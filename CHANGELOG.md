@@ -17,9 +17,16 @@
 - CLI exit codes suitable for CI gating, including zero-files-matched
 - `package.json` `bin`/`files`/`keywords` fields for npm packaging
 - End-to-end integration test suite
+- `src/index.js` programmatic library API
+- Real terminal screenshot and curated demo credential set in README
 
 ### Fixed
 - `npm test` now uses bare `node --test` for correct default discovery
 - Unknown CLI flags now produce a clear error instead of a crash
 - Revoked-and-expired credentials are consistently reported as `revoked`
 - Zero matching credential files now errors instead of silently exiting 0
+- Upcoming-expiry boundary now compares whole-day counts consistently
+- `package.json` `main` now resolves to a real file (`src/index.js`)
+
+### Removed
+- Unused `CODES` export from `errors.js`
