@@ -26,3 +26,15 @@ test('library API can evaluate a fixture end-to-end', () => {
   const result = lib.evaluateFile(file, { now: new Date('2025-09-01T00:00:00Z') });
   assert.equal(result.status, 'valid');
 });
+
+test('library API buildReport matches CLI-level behavior for a mixed fixture set', () => {
+  const path = require('path');
+  const files = [
+    path.join(__dirname, 'fixtures', 'valid', 'valid-credential.json'),
+    path.join(__dirname, 'fixtures', 'expired', 'expired-credential.json'),
+  ];
+  const report = lib.buildReport(files, { now: new Date('2025-09-01T00:00:00Z') });
+  assert.equal(report.summary.total, 2);
+  assert.equal(report.summary.valid, 1);
+  assert.equal(report.summary.expired, 1);
+});
