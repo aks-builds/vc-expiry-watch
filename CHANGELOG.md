@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-07-17
+
 ### Added
 - Structural validation of required VC fields, including @context,
   type, credentialSubject shape, and issuer (DID/HTTPS) checks
