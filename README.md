@@ -1,8 +1,21 @@
-# vc-expiry-watch
+<h1 align="center">📜 vc-expiry-watch</h1>
 
-Monitor issued Verifiable Credentials for expiry, structural drift,
-and revocation, entirely offline.
-[![CI](https://github.com/aks-builds/vc-expiry-watch/actions/workflows/ci.yml/badge.svg)](https://github.com/aks-builds/vc-expiry-watch/actions/workflows/ci.yml)
+<p align="center"><strong>Offline CLI/library that catches expired, structurally invalid, and revoked Verifiable Credentials before they cause an outage.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/aks-builds/vc-expiry-watch/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/aks-builds/vc-expiry-watch/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/aks-builds/vc-expiry-watch/actions/workflows/codeql.yml"><img alt="CodeQL" src="https://github.com/aks-builds/vc-expiry-watch/actions/workflows/codeql.yml/badge.svg"></a>
+  <a href="https://www.npmjs.com/package/vc-expiry-watch"><img alt="npm version" src="https://img.shields.io/npm/v/vc-expiry-watch"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
+</p>
+
+<p align="center">
+  <img src=".github/media/cli-report-demo.svg" alt="vc-expiry-watch scanning a directory of demo credentials and printing a table report with valid, upcoming, expired, and revoked statuses" width="640">
+</p>
+
+<p align="center"><em>A real capture of <code>vc-expiry-watch</code> scanning this repo's own <code>examples/credentials</code> fixtures against <code>examples/demo-revocation-list.json</code> — not a mockup.</em></p>
+
+## Why vc-expiry-watch
 
 Verifiable Credentials rarely carry a live pipeline that watches them
 after issuance. Wallets, verifiers, and back-office systems accumulate
@@ -26,7 +39,18 @@ vc-expiry-watch <path> [options]
 node bin/vc-expiry-watch.js examples/credentials --recursive --revocation-list examples/demo-revocation-list.json
 ```
 
-![vc-expiry-watch scanning a directory of demo credentials and printing a table report with valid, upcoming, expired, and revoked statuses](.github/media/cli-report-demo.svg)
+## CLI reference
+
+| Flag | Description |
+| --- | --- |
+| `--days <n>` | Days threshold for "upcoming" expiry (default 30) |
+| `--revocation-list <path>` | Local revocation/status list fixture |
+| `--recursive` | Scan directories recursively |
+| `--format <table\|json\|csv>` | Output format (default table) |
+| `--output <file>` | Write report to a file instead of stdout |
+| `--verbose` | Print extra diagnostic info |
+| `--help` | Show usage |
+| `--version` | Show version |
 
 ## Structural validation
 
@@ -34,6 +58,12 @@ Every credential is checked for the required Verifiable Credential
 fields: `@context`, `type`, `issuer`, `credentialSubject`, and
 `issuanceDate`. Missing fields are reported as structural errors,
 independent of expiry status.
+
+## Issuer validation
+
+`issuer` is accepted either as a DID string (any `did:<method>:...`), an
+HTTPS URL, or an object with an `id` in one of those forms. Anything
+else is reported as a structural error.
 
 ## Revocation checks
 
@@ -48,6 +78,16 @@ formats:
 No live network calls are made when checking revocation; the list is
 always read from a local file via `--revocation-list <path>`.
 
+### Revocation list format comparison
+
+| Format | Shape | Lookup key |
+| --- | --- | --- |
+| `simple` | `{ "revoked": ["<id>", ...] }` | credential `id` |
+| `statuslist2021` | `StatusList2021Credential` with `encodedList` | `credentialStatus.statusListIndex` |
+
+The format is auto-detected from the file passed to
+`--revocation-list`; no separate flag is needed.
+
 ## JWT-VC support
 
 In addition to JSON-LD credentials, `.jwt` files containing a JWT-VC
@@ -56,6 +96,13 @@ payload) are auto-detected and decoded. No signature verification is
 performed — this tool only inspects structure, expiry (`expirationDate`
 or numeric `exp`), and revocation status, all against local data.
 
+## Status priority
+
+When a credential trips more than one check at once, the report shows a
+single, prioritized status: **revoked** > **invalid** (structural) >
+**expired** > **upcoming** > **no-expiry** > **valid**. A revoked
+credential is always reported as `revoked`, even if it has also expired.
+
 ## Exit codes for CI
 
 `vc-expiry-watch` exits `0` when every scanned credential is valid (or
@@ -63,13 +110,19 @@ merely upcoming), and exits `1` if any credential is expired, revoked,
 or structurally invalid — making it easy to wire into a CI pipeline as a
 credential-health gate.
 
-## Fetching a remote status list (optional, untested live)
+## Output formats
 
-`src/lib/fetchStatusList.js` is a thin wrapper around the global `fetch`
-API for pulling a real `StatusList2021Credential` from a live HTTPS
-endpoint. It is deliberately **not** covered by the automated test suite
-or CI, since those only ever touch local fixture files. Wire its result
-into `checkRevocation` yourself if you need live status-list checks.
+`--format table` (default), `--format json`, and `--format csv` are all
+supported, and can be combined with `--output <file>` to write the
+report to disk instead of stdout.
+
+### Examples
+
+```
+vc-expiry-watch ./credentials --recursive --format json
+vc-expiry-watch ./credentials --recursive --format csv --output report.csv
+vc-expiry-watch ./credentials --revocation-list ./revocation-list.json
+```
 
 ## Config file
 
@@ -86,6 +139,14 @@ Place a `.vcexpiryrc.json` in your working directory to set defaults:
 
 Any CLI flag you pass explicitly overrides the matching config value.
 
+## Fetching a remote status list (optional, untested live)
+
+`src/lib/fetchStatusList.js` is a thin wrapper around the global `fetch`
+API for pulling a real `StatusList2021Credential` from a live HTTPS
+endpoint. It is deliberately **not** covered by the automated test suite
+or CI, since those only ever touch local fixture files. Wire its result
+into `checkRevocation` yourself if you need live status-list checks.
+
 ## Troubleshooting
 
 - **"Cannot read file"** — the path passed doesn't exist or isn't readable.
@@ -94,56 +155,6 @@ Any CLI flag you pass explicitly overrides the matching config value.
 - **"Unrecognized revocation list format"** — the file passed to
   `--revocation-list` is neither a `{ "revoked": [...] }` list nor a
   `StatusList2021Credential` with an `encodedList`.
-
-## Output formats
-
-`--format table` (default), `--format json`, and `--format csv` are all
-supported, and can be combined with `--output <file>` to write the
-report to disk instead of stdout.
-
-### Examples
-
-```
-vc-expiry-watch ./credentials --recursive --format json
-vc-expiry-watch ./credentials --recursive --format csv --output report.csv
-vc-expiry-watch ./credentials --revocation-list ./revocation-list.json
-```
-
-## Issuer validation
-
-`issuer` is accepted either as a DID string (any `did:<method>:...`), an
-HTTPS URL, or an object with an `id` in one of those forms. Anything
-else is reported as a structural error.
-
-## CLI reference
-
-| Flag | Description |
-| --- | --- |
-| `--days <n>` | Days threshold for "upcoming" expiry (default 30) |
-| `--revocation-list <path>` | Local revocation/status list fixture |
-| `--recursive` | Scan directories recursively |
-| `--format <table\|json\|csv>` | Output format (default table) |
-| `--output <file>` | Write report to a file instead of stdout |
-| `--verbose` | Print extra diagnostic info |
-| `--help` | Show usage |
-| `--version` | Show version |
-
-### Revocation list format comparison
-
-| Format | Shape | Lookup key |
-| --- | --- | --- |
-| `simple` | `{ "revoked": ["<id>", ...] }` | credential `id` |
-| `statuslist2021` | `StatusList2021Credential` with `encodedList` | `credentialStatus.statusListIndex` |
-
-The format is auto-detected from the file passed to
-`--revocation-list`; no separate flag is needed.
-
-## Status priority
-
-When a credential trips more than one check at once, the report shows a
-single, prioritized status: **revoked** > **invalid** (structural) >
-**expired** > **upcoming** > **no-expiry** > **valid**. A revoked
-credential is always reported as `revoked`, even if it has also expired.
 
 ## FAQ
 
@@ -188,4 +199,3 @@ with the W3C.
 ## License
 
 MIT — see [LICENSE](LICENSE).
-
