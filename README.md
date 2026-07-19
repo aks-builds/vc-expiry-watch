@@ -169,6 +169,115 @@ the one optional exception, and it is never exercised by the test suite.
 **What happens if I point it at a directory with no `.json`/`.jwt` files?**
 The CLI exits with an error and a non-zero status code.
 
+## Real test run
+
+A real, unedited run of `npm test` against this repo (68 passing
+assertions, `node --test` runner). One CLI test intentionally triggers
+the "no credential files found" error path and the `--help`/unknown-flag
+diagnostic text; that incidental stdout has been trimmed here for
+readability, but no test result was altered or fabricated.
+
+```
+> vc-expiry-watch@1.0.0 test
+> node --test
+
+✔ CLI exits 0 for an all-valid directory (125.166ms)
+✔ CLI exits non-zero when an expired credential is present (145.9392ms)
+✔ CLI flags take precedence over .vcexpiryrc.json defaults (207.1061ms)
+✔ CLI --output writes the report to a file (108.9385ms)
+✔ CLI --version prints the package.json version (100.2633ms)
+✔ CLI --help prints usage text (84.7198ms)
+✔ CLI reports an error for an unrecognized flag (93.4882ms)
+✔ CLI module exports run() and internal helpers for direct testing (12.0563ms)
+✔ CLI --quiet suppresses the report but still sets the exit code (100.1547ms)
+✔ CLI errors when the target directory has no credential files (99.1292ms)
+✔ loadConfig returns {} when no config file exists (2.5249ms)
+✔ loadConfig reads .vcexpiryrc.json when present (3.8678ms)
+✔ loadConfig returns {} for malformed config JSON (9.9816ms)
+✔ CLI-provided flags win over config file values (documented precedence) (0.2635ms)
+✔ checkExpiry flags an expired credential (3.0724ms)
+✔ checkExpiry flags a valid credential (1.854ms)
+✔ checkExpiry flags an upcoming expiry within the default 30-day window (2.0045ms)
+✔ checkExpiry reports no-expiry when expirationDate is absent (1.218ms)
+✔ checkExpiry supports a numeric JWT exp claim (0.281ms)
+✔ checkExpiry treats a credential expiring exactly at the day-threshold boundary as upcoming (0.6164ms)
+✔ formatJson produces valid parseable JSON (1.4207ms)
+✔ formatTable pads columns and includes a header separator (0.31ms)
+✔ formatTable snapshot: two rows render as a stable 4-line block (0.1216ms)
+✔ formatCsv emits a header row and one row per result (0.2501ms)
+✔ escapeCsv wraps values containing commas or quotes (0.1214ms)
+✔ test\helpers.js (244.288ms)
+✔ src/index.js exports the full programmatic API (0.8107ms)
+✔ library API can evaluate a fixture end-to-end (1.7656ms)
+✔ library API buildReport matches CLI-level behavior for a mixed fixture set (2.1644ms)
+✔ end-to-end: expiry + structure + revocation combine into one status per file (6.3677ms)
+✔ end-to-end: a revoked-and-expired credential is reported as revoked (2.0811ms)
+✔ end-to-end: buildReport summary counts match the sorted results (3.6336ms)
+✔ validateIssuer accepts a did:web string (1.8506ms)
+✔ validateIssuer accepts an object with a DID id (0.3491ms)
+✔ validateIssuer rejects a plain non-DID, non-URL string (0.2182ms)
+✔ validateIssuer accepts a did:web issuer object loaded from a fixture (4.4718ms)
+✔ validateIssuer accepts did:key and did:ion issuers (1.5815ms)
+✔ decodeJwt decodes header and payload (1.0583ms)
+✔ base64UrlDecode round-trips base64url text (0.2459ms)
+✔ decodeJwt throws VCError on malformed JWT (0.6369ms)
+✔ decodeJwt throws VCError when the payload segment is not valid base64url JSON (0.2264ms)
+✔ loadCredential parses a valid JSON-LD credential (4.1506ms)
+✔ loadCredential throws VCError for a missing file (1.0207ms)
+✔ loadCredential detects and decodes a JWT-VC credential (0.7842ms)
+✔ loadCredential throws VCError for malformed JSON (2.5652ms)
+✔ buildReport summarizes multiple credential files (7.7518ms)
+✔ checkRevocation flags a credential present in the simple revoked list (6.643ms)
+✔ checkRevocation passes a credential not in the list (3.6463ms)
+✔ checkRevocation decodes a StatusList2021 bitstring and flags a set bit (9.8966ms)
+✔ checkRevocation raises on out-of-range statusListIndex (6.3334ms)
+✔ loadRevocationList accepts an empty "revoked" array (3.5705ms)
+✔ isRevokedByIndex reuses the decoded bitstring across repeated calls (1.8276ms)
+✔ isRevokedByIndex error message reports the bitstring bit length (3.7716ms)
+✔ loadRevocationList auto-detects the "simple" format (3.8963ms)
+✔ loadRevocationList auto-detects the StatusList2021 format (5.7913ms)
+✔ loadRevocationList handles a second StatusList2021 fixture with a different bit index (5.4891ms)
+✔ findCredentialFiles returns a single file as-is (2.2299ms)
+✔ findCredentialFiles lists credential files in a directory (non-recursive) (0.7902ms)
+✔ findCredentialFiles recurses into subdirectories when recursive:true (0.6385ms)
+✔ findCredentialFiles does not recurse by default (0.4586ms)
+✔ findCredentialFiles throws for a nonexistent path (1.4727ms)
+✔ validateStructure passes a well-formed credential (4.9043ms)
+✔ validateStructure reports missing required fields (2.9438ms)
+✔ validateStructure accepts an array of credentialSubject objects (12.8277ms)
+✔ validateStructure accepts @context as a single string (2.7145ms)
+✔ validateStructure does not falsely flag nested credentialSubject arrays with valid objects (4.7798ms)
+✔ validateStructure flags a credential missing @context entirely (1.1436ms)
+✔ validateStructure flags a credential missing issuanceDate (9.2576ms)
+ℹ tests 68
+ℹ suites 0
+ℹ pass 68
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1217.1537
+```
+
+## Example data used in this README
+
+The hero screenshot above scans four fixtures under
+`examples/credentials/`. Here is `valid.json`, one of those four — a
+small, fictional JSON-LD credential used purely as mock test data, not
+a real person's or organization's credential:
+
+```json
+{
+  "@context": ["https://www.w3.org/2018/credentials/v1"],
+  "id": "urn:uuid:d1d1d1d1-0001-0001-0001-000000000001",
+  "type": ["VerifiableCredential", "AlumniCredential"],
+  "issuer": "did:web:example.edu",
+  "issuanceDate": "2024-01-01T00:00:00Z",
+  "expirationDate": "2031-01-01T00:00:00Z",
+  "credentialSubject": { "id": "did:example:demo1", "alumniOf": "Example University" }
+}
+```
+
 ## Architecture
 
 ```
