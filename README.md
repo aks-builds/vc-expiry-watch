@@ -15,6 +15,10 @@
 
 <p align="center"><em>A real capture of <code>vc-expiry-watch</code> scanning this repo's own <code>examples/credentials</code> fixtures against <code>examples/demo-revocation-list.json</code> — not a mockup.</em></p>
 
+<p align="center">
+  <img src=".github/media/how-it-works.png" width="900" alt="How vc-expiry-watch works: CLI loads options and a local revocation-list fixture, scans for credential files, then per file runs structural validation, an expiry check, and a revocation check, combines them into one prioritized status, and reports with a CI-friendly exit code" />
+</p>
+
 ## Why vc-expiry-watch
 
 Verifiable Credentials rarely carry a live pipeline that watches them
